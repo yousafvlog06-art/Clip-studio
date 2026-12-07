@@ -1,4 +1,5 @@
 flask
+gunicorn
 yt-dlp
-# optional, for automatic captions:
+# optional, for automatic captions (needs more RAM than Render free plan):
 # faster-whisper

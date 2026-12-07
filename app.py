@@ -1,4 +1,4 @@
-import os, re, uuid, glob, array, subprocess
+import os, re, uuid, glob, array, shutil, subprocess
 from flask import Flask, request, jsonify, send_file, send_from_directory
 import yt_dlp
 
@@ -30,6 +30,9 @@ def fetch():
     i = uuid.uuid4().hex[:12]; os.makedirs(jdir(i))
     opts = {"outtmpl": f"{jdir(i)}/source.%(ext)s", "noplaylist": True, "quiet": True,
             "format": "bv*[height<=1080]+ba/b[height<=1080]/b", "merge_output_format": "mp4"}
+    ck = "/etc/secrets/cookies.txt"  # optional: Render Secret File (helps with YouTube bot-check)
+    if os.path.exists(ck):
+        shutil.copy(ck, os.path.join(jdir(i), "cookies.txt")); opts["cookiefile"] = os.path.join(jdir(i), "cookies.txt")
     if live:
         opts.update(external_downloader="ffmpeg", external_downloader_args={"ffmpeg": ["-t", str(live)]})
     try:
@@ -125,4 +128,4 @@ def export():
     return send_file(os.path.join(jd, out), as_attachment=True, download_name="clip.mp4")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
